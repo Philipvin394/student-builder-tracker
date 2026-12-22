@@ -1,6 +1,5 @@
 'use client';
 
-import { BuilderFactToggle } from '@/components/BuilderFactToggle';
 import { downloadPhoneReminderIcs } from '@/lib/calendarAlarm';
 import { useTracker } from '@/lib/useTracker';
 import { Bell, BellRing, CalendarPlus, ShieldCheck, Trash2, X } from 'lucide-react';
@@ -282,7 +281,6 @@ export default function PlanPage() {
           </div>
 
           <div className="mt-4">
-            <BuilderFactToggle />
           </div>
         </aside>
       </div>
