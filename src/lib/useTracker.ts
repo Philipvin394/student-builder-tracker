@@ -8,7 +8,7 @@ import {
   type ReminderItem,
 } from "@/data/seed";
 
-const STORAGE_KEY = "builderpath-tracker-v2";
+const STORAGE_KEY = "builderpath-tracker-v3";
 
 interface TrackerState {
   badges: BadgeItem[];

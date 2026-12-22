@@ -1,5 +1,14 @@
 'use client';
 
+import {
+  Icon45DayLoginStreak,
+  IconRead20Articles,
+  IconFirstMobileLogin,
+  Icon45DayLikeStreak,
+  IconFirstVoteFeaturedPoll,
+  Icon4VotesIn4Weeks,
+} from '@/components/NewBadgeIcons';
+
 interface BadgeIconProps {
   slug: string;
   className?: string;
@@ -80,17 +89,36 @@ function BooksNumberIcon({ label }: { label: string }) {
 export function BadgeIcon({ slug, className = 'h-9 w-9' }: BadgeIconProps) {
   const renderIcon = () => {
     switch (slug) {
-      // Row 1: Visit streaks (looping monitor)
+      // 6 NEW official AWS Builder Center badges (custom SVG icons)
+      case '45-day-login-streak':
+      case '45-day-visit-streak':
+        return <Icon45DayLoginStreak className="h-full w-full" />;
+      case 'read-20-articles':
+      case 'avid-reader':
+        return <IconRead20Articles className="h-full w-full" />;
+      case 'first-mobile-login':
+      case 'builder-on-the-go':
+        return <IconFirstMobileLogin className="h-full w-full" />;
+      case '45-day-like-streak':
+        return <Icon45DayLikeStreak className="h-full w-full" />;
+      case 'first-vote-featured-poll':
+      case 'poll-participant':
+        return <IconFirstVoteFeaturedPoll className="h-full w-full" />;
+      case '4-votes-in-4-weeks':
+      case 'poll-regular':
+        return <Icon4VotesIn4Weeks className="h-full w-full" />;
+
+      // Visit streaks (looping monitor)
       case '7-day-visit-streak':
         return <LoopMonitorIcon label="7" />;
+      case '14-day-visit-streak':
+        return <LoopMonitorIcon label="14" />;
       case '30-day-visit-streak':
         return <LoopMonitorIcon label="30" />;
-      case '45-day-visit-streak':
-        return <LoopMonitorIcon label="45" />;
       case '90-day-visit-streak':
         return <LoopMonitorIcon label="90" />;
 
-      // Row 2: Camera, Hello World, Comments, Magic Wand
+      // Camera, Hello World, Comments, Magic Wand
       case 'photo-finisher':
         return (
           <svg viewBox="0 0 48 48" fill="none" className="h-full w-full" shapeRendering="crispEdges">
@@ -151,7 +179,7 @@ export function BadgeIcon({ slug, className = 'h-9 w-9' }: BadgeIconProps) {
           </svg>
         );
 
-      // Row 3: Article, 10 Books, Lightbulb, Flag 4
+      // Article, 10 Books, Lightbulb, Flag 4
       case 'first-article':
         return (
           <svg viewBox="0 0 48 48" fill="none" className="h-full w-full" shapeRendering="crispEdges">
@@ -185,7 +213,7 @@ export function BadgeIcon({ slug, className = 'h-9 w-9' }: BadgeIconProps) {
           </svg>
         );
 
-      // Row 4: Flame 4, Hearts
+      // Flame 4, Hearts
       case '4-week-wish-vote-streak':
         return (
           <svg viewBox="0 0 48 48" fill="none" className="h-full w-full" shapeRendering="crispEdges">
@@ -200,48 +228,10 @@ export function BadgeIcon({ slug, className = 'h-9 w-9' }: BadgeIconProps) {
         );
       case '30-day-like-streak':
         return <HeartNumberIcon label="30" />;
-      case '45-day-like-streak':
-        return <HeartNumberIcon label="45" />;
       case '90-day-like-streak':
         return <HeartNumberIcon label="90" />;
-
-      // Row 5: Comment streak, 20 Books, Polls
       case '90-day-comment-streak':
         return <HeartNumberIcon label="90" />;
-      case 'avid-reader':
-        return <BooksNumberIcon label="20" />;
-      case 'poll-participant':
-        return (
-          <svg viewBox="0 0 48 48" fill="none" className="h-full w-full" shapeRendering="crispEdges">
-            <rect x="11" y="11" width="26" height="26" fill="currentColor" />
-            <path d="M17 24l5 5 10-11" stroke="#000000" strokeWidth="4" fill="none" />
-          </svg>
-        );
-      case 'poll-regular':
-        return (
-          <svg viewBox="0 0 48 48" fill="none" className="h-full w-full" shapeRendering="crispEdges">
-            <rect x="8" y="10" width="18" height="18" fill="currentColor" />
-            <path d="M12 19l4 4 6-7" stroke="#000000" strokeWidth="3" fill="none" />
-            <rect x="22" y="22" width="18" height="18" fill="currentColor" stroke="#000000" strokeWidth="2" />
-            <path d="M26 31l4 4 6-7" stroke="#000000" strokeWidth="3" fill="none" />
-          </svg>
-        );
-
-      // Row 6: Mobile
-      case 'builder-on-the-go':
-        return (
-          <svg viewBox="0 0 48 48" fill="none" className="h-full w-full" shapeRendering="crispEdges">
-            <rect x="14" y="6" width="20" height="36" fill="currentColor" />
-            <rect x="17" y="11" width="14" height="22" fill="#000000" />
-            <rect x="22" y="36" width="4" height="3" fill="#000000" />
-            <rect x="20" y="15" width="3" height="3" fill="currentColor" />
-            <rect x="25" y="15" width="3" height="3" fill="currentColor" />
-            <rect x="20" y="20" width="3" height="3" fill="currentColor" />
-            <rect x="25" y="20" width="3" height="3" fill="currentColor" />
-            <rect x="20" y="25" width="3" height="3" fill="currentColor" />
-            <rect x="25" y="25" width="3" height="3" fill="currentColor" />
-          </svg>
-        );
 
       default:
         return (
