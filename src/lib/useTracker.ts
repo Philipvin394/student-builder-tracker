@@ -1,108 +1,188 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import {
-  BadgeItem,
-  INITIAL_BADGES,
-  INITIAL_REMINDERS,
-  ReminderItem,
+  SEED_BADGES,
+  SEED_REMINDERS,
+  type BadgeItem,
+  type ReminderItem,
 } from "@/data/seed";
 
-const STORAGE_KEY = "builderpath_demo_state_v1";
+const STORAGE_KEY = "builderpath-tracker-v2";
 
-interface StoredState {
+interface TrackerState {
   badges: BadgeItem[];
   reminders: ReminderItem[];
   savedOpportunityIds: string[];
 }
 
-function getInitialState(): StoredState {
-  const fallback: StoredState = {
-    badges: INITIAL_BADGES,
-    reminders: INITIAL_REMINDERS,
-    savedOpportunityIds: ["opp-amplify-hackathon"],
-  };
+const ZERO_STATE: TrackerState = {
+  badges: SEED_BADGES.map((badge) => ({
+    ...badge,
+    currentCount: 0,
+    status: "NOT_STARTED",
+  })),
+  reminders: SEED_REMINDERS.map((r) => ({ ...r })),
+  savedOpportunityIds: [],
+};
 
-  if (typeof window === "undefined") return fallback;
+let memoryState: TrackerState | null = null;
+const listeners = new Set<() => void>();
 
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return fallback;
-    const parsed = JSON.parse(raw) as Partial<StoredState>;
-    return {
-      badges: parsed.badges ?? fallback.badges,
-      reminders: parsed.reminders ?? fallback.reminders,
-      savedOpportunityIds:
-        parsed.savedOpportunityIds ?? fallback.savedOpportunityIds,
-    };
-  } catch {
-    return fallback;
+function emitChange() {
+  for (const listener of listeners) {
+    listener();
   }
 }
 
-export function useTracker() {
-  const [state, setState] = useState<StoredState>(getInitialState);
+function readState(): TrackerState {
+  if (memoryState) return memoryState;
+  if (typeof window === "undefined") return ZERO_STATE;
 
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // Ignore storage quota errors in demo mode
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<TrackerState>;
+      if (Array.isArray(parsed.badges) && parsed.badges.length > 0) {
+        memoryState = {
+          badges: parsed.badges,
+          reminders: Array.isArray(parsed.reminders) ? parsed.reminders : [],
+          savedOpportunityIds: Array.isArray(parsed.savedOpportunityIds)
+            ? parsed.savedOpportunityIds
+            : [],
+        };
+        return memoryState;
+      }
     }
-  }, [state]);
+  } catch {
+    // Ignore malformed storage and fall back to zeroed state
+  }
+
+  memoryState = ZERO_STATE;
+  return memoryState;
+}
+
+function writeState(next: TrackerState) {
+  memoryState = next;
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+  emitChange();
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+export function useTracker() {
+  const state = useSyncExternalStore(subscribe, readState, () => ZERO_STATE);
 
   const logCheckIn = (badgeSlug: string) => {
-    const today = new Date().toISOString().split("T")[0];
-    setState((prev) => ({
-      ...prev,
-      badges: prev.badges.map((badge) => {
+    const current = readState();
+    writeState({
+      ...current,
+      badges: current.badges.map((badge) => {
         if (badge.badgeSlug !== badgeSlug) return badge;
         const nextCount = Math.min(badge.currentCount + 1, badge.targetCount);
         const nextStatus =
-          nextCount >= badge.targetCount ? "EARNED" : "IN_PROGRESS";
-        return {
-          ...badge,
-          currentCount: nextCount,
-          status: nextStatus,
-          lastCheckInDate: today,
-        };
+          nextCount >= badge.targetCount
+            ? "EARNED"
+            : nextCount > 0
+              ? "IN_PROGRESS"
+              : "NOT_STARTED";
+        return { ...badge, currentCount: nextCount, status: nextStatus };
       }),
-    }));
+    });
   };
 
-  const toggleReminder = (id: string) => {
-    setState((prev) => ({
-      ...prev,
-      reminders: prev.reminders.map((rem) =>
-        rem.id === id ? { ...rem, enabled: !rem.enabled } : rem,
-      ),
-    }));
+  const syncBadgesByTitle = (credlyBadgeNames: string[]) => {
+    const normalized = credlyBadgeNames.map((n) => n.toLowerCase().trim());
+    const current = readState();
+    let matchedCount = 0;
+
+    const nextBadges = current.badges.map((badge) => {
+      const targetTitle = badge.title.toLowerCase().trim();
+      const isMatch = normalized.some(
+        (name) => name.includes(targetTitle) || targetTitle.includes(name),
+      );
+
+      if (isMatch && badge.status !== "EARNED") {
+        matchedCount += 1;
+        return {
+          ...badge,
+          currentCount: badge.targetCount,
+          status: "EARNED" as const,
+        };
+      }
+      return badge;
+    });
+
+    if (matchedCount > 0) {
+      writeState({ ...current, badges: nextBadges });
+    }
+    return matchedCount;
   };
 
   const addReminder = (reminder: Omit<ReminderItem, "id">) => {
-    setState((prev) => ({
-      ...prev,
-      reminders: [{ ...reminder, id: `rem-${Date.now()}` }, ...prev.reminders],
-    }));
+    const current = readState();
+    writeState({
+      ...current,
+      reminders: [
+        ...current.reminders,
+        {
+          ...reminder,
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        },
+      ],
+    });
+  };
+
+  const removeReminder = (id: string) => {
+    const current = readState();
+    writeState({
+      ...current,
+      reminders: current.reminders.filter((rem) => rem.id !== id),
+    });
+  };
+
+  const toggleReminder = (id: string) => {
+    const current = readState();
+    writeState({
+      ...current,
+      reminders: current.reminders.map((rem) =>
+        rem.id === id ? { ...rem, enabled: !rem.enabled } : rem,
+      ),
+    });
   };
 
   const toggleSaveOpportunity = (id: string) => {
-    setState((prev) => ({
-      ...prev,
-      savedOpportunityIds: prev.savedOpportunityIds.includes(id)
-        ? prev.savedOpportunityIds.filter((item) => item !== id)
-        : [...prev.savedOpportunityIds, id],
-    }));
+    const current = readState();
+    const exists = current.savedOpportunityIds.includes(id);
+    writeState({
+      ...current,
+      savedOpportunityIds: exists
+        ? current.savedOpportunityIds.filter((item) => item !== id)
+        : [...current.savedOpportunityIds, id],
+    });
   };
 
   const resetDemo = () => {
-    const fresh: StoredState = {
-      badges: INITIAL_BADGES,
-      reminders: INITIAL_REMINDERS,
-      savedOpportunityIds: ["opp-amplify-hackathon"],
-    };
-    setState(fresh);
-    window.localStorage.removeItem(STORAGE_KEY);
+    if (typeof window !== "undefined") {
+      try {
+        window.localStorage.removeItem(STORAGE_KEY);
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    memoryState = ZERO_STATE;
+    emitChange();
   };
 
   const earnedCount = state.badges.filter((b) => b.status === "EARNED").length;
@@ -112,9 +192,12 @@ export function useTracker() {
     reminders: state.reminders,
     savedOpportunityIds: state.savedOpportunityIds,
     earnedCount,
+    hydrated: true,
     logCheckIn,
-    toggleReminder,
+    syncBadgesByTitle,
     addReminder,
+    toggleReminder,
+    removeReminder,
     toggleSaveOpportunity,
     resetDemo,
   };

@@ -1,0 +1,12 @@
+{
+  "name": "student-builder-tracker",
+  "env": {
+    "production": {},
+    "preview": {},
+  },
+  "deploy": {
+    "install": "npm install --legacy-peer-deps",
+    "build": "npx @aws-amplifygen3/adapter-nextjs",
+    "output_directory": ".amplify",
+  },
+}

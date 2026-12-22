@@ -11,6 +11,8 @@ import 'swiper/css/effect-creative';
 import 'swiper/css/pagination';
 
 import { BadgeIcon } from '@/components/BadgeIcon';
+import { ResetButton } from '@/components/ResetButton';
+import { CredlySyncCard } from '@/components/CredlySyncCard';
 import { useTracker } from '@/lib/useTracker';
 import type { BadgeItem, BadgeStatus } from '@/data/seed';
 
@@ -79,9 +81,12 @@ export default function BadgesPage() {
           </p>
         </div>
 
-        <span className="border border-[#72ef36]/60 bg-[#72ef36]/10 px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#72ef36]">
-          {earnedCount} / {badges.length} Recorded · Demo
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="border border-[#72ef36]/60 bg-[#72ef36]/10 px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#72ef36]">
+            {earnedCount} / {badges.length} Recorded · Demo
+          </span>
+          <ResetButton />
+        </div>
       </div>
 
       {/* Summary counters */}
@@ -99,6 +104,9 @@ export default function BadgesPage() {
           <p className="font-mono text-xs text-neutral-400">Not started</p>
         </div>
       </div>
+
+      {/* Optional Credly Auto-Sync toggle + Learn more */}
+      <CredlySyncCard />
 
       {/* Filter tabs + Set Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -174,7 +182,7 @@ export default function BadgesPage() {
               },
             }}
             pagination={{ type: 'progressbar' }}
-            className="!overflow-visible !pb-10 !pt-4"
+            className="overflow-visible! pb-10! pt-4!"
           >
             {sets.map((group, groupIndex) => {
               const start = groupIndex * BATCH_SIZE + 1;
@@ -207,7 +215,7 @@ export default function BadgesPage() {
                             key={badge.badgeSlug}
                             type="button"
                             onClick={() => setSelectedSlug(badge.badgeSlug)}
-                            className={`flex min-h-[250px] cursor-pointer flex-col justify-between border p-4 text-left transition-all duration-300 ${
+                            className={`flex min-h-62.5 cursor-pointer flex-col justify-between border p-4 text-left transition-all duration-300 ${
                               isSelected
                                 ? '-translate-y-1 border-[#72ef36] bg-[#0a0f08] shadow-[0_0_24px_rgba(114,239,54,0.18)]'
                                 : 'border-neutral-800 bg-[#0a0a0a] hover:-translate-y-0.5 hover:border-neutral-600'

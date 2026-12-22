@@ -104,7 +104,7 @@ export default function OpportunitiesPage() {
                   onClick={() => toggleSaveOpportunity(opp.id)}
                   className={`inline-flex cursor-pointer items-center gap-2 border px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider transition ${
                     isSaved
-                      ? 'border-purple-500 bg-purple-500/20 text-purple-300'
+                      ? 'border-prple-500 bg-purple-500/20 text-purple-300'
                       : 'border-neutral-700 bg-black text-neutral-300 hover:border-neutral-500'
                   }`}
                 >

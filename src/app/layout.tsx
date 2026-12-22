@@ -13,6 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://student-builder-tracker.amplify.app'),
   title: 'BuilderPath · AWS Student Builder Tracker',
   description:
     'Keep your AWS Builder Center goals in view. Track daily streaks, plan weekly check-ins, and stay on pace for the 7, 14, and 21 badge student rewards.',

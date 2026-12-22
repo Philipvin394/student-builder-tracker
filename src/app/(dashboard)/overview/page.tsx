@@ -1,28 +1,46 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { ArrowRight, BookOpen, CheckSquare, ShieldCheck } from 'lucide-react';
-import { useTracker } from '@/lib/useTracker';
+import Link from "next/link";
+import { ArrowRight, BookOpen, Vote } from "lucide-react";
+import { useTracker } from "@/lib/useTracker";
+import { ResetButton } from "@/components/ResetButton";
 
 export default function OverviewPage() {
-  const { badges, earnedCount, logCheckIn } = useTracker();
+  const { badges, earnedCount, logCheckIn, resetDemo } = useTracker();
 
-  const streakBadge = badges.find((b) => b.badgeSlug === '7-day-streak');
-  const knowledgeBadge = badges.find((b) => b.badgeSlug === 'knowledge-seeker');
-  const pollBadge = badges.find((b) => b.badgeSlug === '4-votes-in-4-weeks');
+  const totalCount = badges.length || 21;
+  const inProgressCount = badges.filter(
+    (b) => b.status === "IN_PROGRESS",
+  ).length;
+  const notStartedCount = badges.filter(
+    (b) => b.status === "NOT_STARTED",
+  ).length;
 
-  const totalGoal = 21;
-  const pct = Math.min(Math.round((earnedCount / totalGoal) * 100), 100);
+  const progressPct = Math.min(
+    100,
+    Math.round((earnedCount / totalCount) * 100),
+  );
+
+  const signInStreak = badges.find((b) => b.badgeSlug === "7-day-visit-streak");
+  const avidReader = badges.find((b) => b.badgeSlug === "avid-reader");
+  const pollRegular = badges.find((b) => b.badgeSlug === "poll-regular");
+
+  const nextMilestone =
+    earnedCount < 7
+      ? "7 badges · $10 AWS credits"
+      : earnedCount < 14
+        ? "14 badges · Additional $20 credits"
+        : "21 badges · Foundational exam voucher";
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="mx-auto max-w-7xl space-y-6">
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-neutral-800 pb-5">
         <div>
           <p className="font-mono text-[11px] uppercase tracking-widest text-neutral-500">
             My Progress / Overview
           </p>
-          <h1 className="mt-1 font-mono text-3xl font-bold tracking-tight text-white">
+          <h1 className="mt-1 font-sans text-3xl font-semibold tracking-tight text-white">
             Good morning, Builder.
           </h1>
           <p className="mt-1 text-sm text-neutral-400">
@@ -30,70 +48,81 @@ export default function OverviewPage() {
           </p>
         </div>
 
-        <span className="border border-[#72ef36]/60 bg-[#72ef36]/10 px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#72ef36]">
-          21 Badges · Your Pace
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="border border-[#72ef36]/60 bg-[#72ef36]/10 px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#72ef36]">
+            {earnedCount} / {totalCount} Recorded · Your Pace
+          </span>
+         <ResetButton />
+        </div>
       </div>
 
-      {/* Main progress card */}
-      <section className="border border-neutral-800 bg-black p-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="font-mono text-[11px] uppercase tracking-widest text-neutral-400">
-              Badges you&apos;ve recorded as earned
-            </p>
-            <p className="mt-1 font-mono text-4xl font-bold text-white">
-              {earnedCount}{' '}
-              <span className="text-xl font-normal text-neutral-500">
-                / {totalGoal}
-              </span>
-            </p>
-          </div>
-
-          <div className="border-l border-neutral-800 pl-6 text-right">
-            <p className="font-mono text-[11px] uppercase tracking-widest text-neutral-400">
-              Next reward milestone
-            </p>
-            <p className="mt-1 font-mono text-base font-bold text-[#72ef36]">
-              7 badges · $10 AWS credits
-            </p>
-          </div>
+      {/* Summary counters — exact match to My badges */}
+      <div className="grid gap-4 sm:grid-cols-3">
+        <div className="border border-neutral-800 bg-neutral-950/60 p-4">
+          <p className="font-mono text-2xl font-bold text-[#72ef36]">
+            {earnedCount}
+          </p>
+          <p className="font-mono text-xs text-neutral-400">
+            Earned · confirmed by you
+          </p>
         </div>
+        <div className="border border-neutral-800 bg-neutral-950/60 p-4">
+          <p className="font-mono text-2xl font-bold text-cyan-400">
+            {inProgressCount}
+          </p>
+          <p className="font-mono text-xs text-neutral-400">In progress</p>
+        </div>
+        <div className="border border-neutral-800 bg-neutral-950/60 p-4">
+          <p className="font-mono text-2xl font-bold text-neutral-300">
+            {notStartedCount}
+          </p>
+          <p className="font-mono text-xs text-neutral-400">Not started</p>
+        </div>
+      </div>
 
-        {/* Sharp progress bar */}
-        <div className="mt-5 h-2.5 w-full bg-neutral-900">
+      {/* Progress Bar Frame */}
+      <div className="border border-neutral-800 bg-neutral-950/90 p-5">
+        <div className="mb-3 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+          <span className="font-mono text-[11px] uppercase tracking-widest text-neutral-400">
+            Overall progress ({progressPct}%)
+          </span>
+          <span className="font-mono text-xs font-bold text-[#72ef36]">
+            Next milestone: {nextMilestone}
+          </span>
+        </div>
+        <div className="h-2 w-full bg-neutral-900">
           <div
             className="h-full bg-gradient-to-r from-[#72ef36] to-cyan-400 transition-all duration-300"
-            style={{ width: `${pct}%` }}
+            style={{ width: `${Math.max(progressPct, 4)}%` }}
           />
         </div>
         <p className="mt-2.5 text-xs text-neutral-500">
           Confirm badge awards against your AWS Builder Center profile.
         </p>
-      </section>
+      </div>
 
-      {/* Two-column middle grid */}
-      <div className="grid gap-6 lg:grid-cols-3">
-        {/* Today's next steps */}
-        <section className="border border-neutral-800 bg-black p-6 lg:col-span-2">
-          <div className="mb-4 flex items-center justify-between border-b border-neutral-800 pb-3">
-            <h2 className="font-mono text-sm font-bold uppercase tracking-wider text-white">
+      {/* Main 2-Column Section */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        {/* Today's Next Steps */}
+        <section className="border border-neutral-800 bg-neutral-950/40 p-5 lg:col-span-2">
+          <div className="mb-4 flex items-center justify-between border-b border-neutral-800 pb-2.5">
+            <h2 className="font-mono text-xs font-bold uppercase tracking-widest text-neutral-300">
               Today&apos;s next steps
             </h2>
-            <span className="font-mono text-[11px] uppercase tracking-widest text-neutral-500">
+            <span className="font-mono text-[11px] text-neutral-500">
               You log your activity
             </span>
           </div>
 
           <div className="space-y-3">
-            {/* Step 1: Daily sign-in */}
-            <div className="flex items-center justify-between gap-4 border border-neutral-800 bg-neutral-950 p-4">
+            {/* Visit Streak — featured green-glow surface */}
+            <div className="flex flex-col gap-3 border border-[#72ef36] bg-[#0a0f08] p-4 shadow-[0_0_24px_rgba(114,239,54,0.18)] sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center border border-blue-500/40 bg-blue-500/10 text-blue-400">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-neutral-800 bg-black text-[#72ef36]">
                   <ArrowRight className="h-4 w-4" />
                 </div>
                 <div>
-                  <p className="font-mono text-sm font-semibold text-white">
+                  <p className="font-sans text-sm font-semibold text-white">
                     Sign in to Builder Center
                   </p>
                   <p className="text-xs text-neutral-400">
@@ -102,44 +131,46 @@ export default function OverviewPage() {
                 </div>
               </div>
               <button
-                onClick={() => logCheckIn('7-day-streak')}
-                className="cursor-pointer bg-[#72ef36] px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-wide text-black transition hover:bg-[#82f54a]"
+                type="button"
+                onClick={() => logCheckIn("7-day-visit-streak")}
+                className="min-h-[38px] cursor-pointer bg-[#72ef36] px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-black transition hover:bg-[#82f54a]"
               >
                 Log today&apos;s visit
               </button>
             </div>
 
-            {/* Step 2: Read an article */}
-            <div className="flex items-center justify-between gap-4 border border-neutral-800 bg-neutral-950 p-4">
+            {/* Read an article */}
+            <div className="flex flex-col gap-3 border border-neutral-800 bg-[#0a0a0a] p-4 transition hover:border-neutral-600 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center border border-cyan-500/40 bg-cyan-500/10 text-cyan-400">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-neutral-800 bg-black text-cyan-400">
                   <BookOpen className="h-4 w-4" />
                 </div>
                 <div>
-                  <p className="font-mono text-sm font-semibold text-white">
+                  <p className="font-sans text-sm font-semibold text-white">
                     Read an article
                   </p>
                   <p className="text-xs text-neutral-400">
-                    Build toward your reading badge
+                    Build toward your Avid Reader badge
                   </p>
                 </div>
               </div>
               <button
-                onClick={() => logCheckIn('knowledge-seeker')}
-                className="cursor-pointer border border-cyan-500/50 bg-cyan-500/10 px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wide text-cyan-300 transition hover:bg-cyan-500/20"
+                type="button"
+                onClick={() => logCheckIn("avid-reader")}
+                className="min-h-[38px] cursor-pointer border border-cyan-500/40 bg-cyan-500/10 px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-cyan-400 transition hover:bg-cyan-500/20"
               >
                 +1 Article
               </button>
             </div>
 
-            {/* Step 3: Vote in poll */}
-            <div className="flex items-center justify-between gap-4 border border-neutral-800 bg-neutral-950 p-4">
+            {/* Vote in a featured poll */}
+            <div className="flex flex-col gap-3 border border-neutral-800 bg-[#0a0a0a] p-4 transition hover:border-neutral-600 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center border border-pink-500/40 bg-pink-500/10 text-pink-400">
-                  <CheckSquare className="h-4 w-4" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-neutral-800 bg-black text-pink-400">
+                  <Vote className="h-4 w-4" />
                 </div>
                 <div>
-                  <p className="font-mono text-sm font-semibold text-white">
+                  <p className="font-sans text-sm font-semibold text-white">
                     Vote in a featured poll
                   </p>
                   <p className="text-xs text-neutral-400">
@@ -148,8 +179,9 @@ export default function OverviewPage() {
                 </div>
               </div>
               <button
-                onClick={() => logCheckIn('4-votes-in-4-weeks')}
-                className="cursor-pointer border border-pink-500/50 bg-pink-500/10 px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wide text-pink-300 transition hover:bg-pink-500/20"
+                type="button"
+                onClick={() => logCheckIn("poll-regular")}
+                className="min-h-[38px] cursor-pointer border border-pink-500/40 bg-pink-500/10 px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-pink-400 transition hover:bg-pink-500/20"
               >
                 +1 Vote
               </button>
@@ -157,84 +189,89 @@ export default function OverviewPage() {
           </div>
         </section>
 
-        {/* Goals in progress */}
-        <section className="border border-neutral-800 bg-black p-6">
-          <div className="mb-4 flex items-center justify-between border-b border-neutral-800 pb-3">
-            <h2 className="font-mono text-sm font-bold uppercase tracking-wider text-white">
-              Goals in progress
-            </h2>
-            <Link
-              href="/badges"
-              className="font-mono text-[11px] uppercase tracking-widest text-[#72ef36] hover:underline"
-            >
-              View all
-            </Link>
-          </div>
-
-          <div className="space-y-4">
-            {[
-              {
-                label: 'Sign-in streak',
-                sub: 'Keep the daily habit going',
-                val: `${streakBadge?.currentCount ?? 0} / ${streakBadge?.targetCount ?? 7} days`,
-              },
-              {
-                label: 'Articles read',
-                sub: 'Knowledge Seeker goal',
-                val: `${knowledgeBadge?.currentCount ?? 0} / ${knowledgeBadge?.targetCount ?? 10}`,
-              },
-              {
-                label: 'Featured poll votes',
-                sub: 'Return once each week',
-                val: `${pollBadge?.currentCount ?? 0} / ${pollBadge?.targetCount ?? 4} weeks`,
-              },
-            ].map((goal) => (
-              <div
-                key={goal.label}
-                className="flex items-center justify-between border-b border-neutral-800/80 pb-3 last:border-b-0 last:pb-0"
+        {/* Goals in Progress */}
+        <section className="flex flex-col justify-between border border-neutral-800 bg-neutral-950/60 p-5">
+          <div>
+            <div className="mb-4 flex items-center justify-between border-b border-neutral-800 pb-2.5">
+              <h2 className="font-mono text-xs font-bold uppercase tracking-widest text-neutral-300">
+                Goals in progress
+              </h2>
+              <Link
+                href="/badges"
+                className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#72ef36] hover:underline"
               >
+                View all
+              </Link>
+            </div>
+
+            <div className="space-y-4">
+              <div className="flex items-start justify-between border-b border-neutral-800 pb-3">
                 <div>
-                  <p className="font-mono text-sm font-semibold text-white">
-                    {goal.label}
+                  <p className="font-sans text-sm font-semibold text-white">
+                    Sign-in streak
                   </p>
-                  <p className="text-xs text-neutral-500">{goal.sub}</p>
+                  <p className="text-xs text-neutral-400">
+                    Keep the daily habit going
+                  </p>
                 </div>
                 <span className="font-mono text-xs font-bold text-[#72ef36]">
-                  {goal.val}
+                  {signInStreak?.currentCount ?? 0} /{" "}
+                  {signInStreak?.targetCount ?? 7} days
                 </span>
               </div>
-            ))}
+
+              <div className="flex items-start justify-between border-b border-neutral-800 pb-3">
+                <div>
+                  <p className="font-sans text-sm font-semibold text-white">
+                    Articles read
+                  </p>
+                  <p className="text-xs text-neutral-400">Avid Reader goal</p>
+                </div>
+                <span className="font-mono text-xs font-bold text-cyan-400">
+                  {avidReader?.currentCount ?? 0} /{" "}
+                  {avidReader?.targetCount ?? 20}
+                </span>
+              </div>
+
+              <div className="flex items-start justify-between">
+                <div>
+                  <p className="font-sans text-sm font-semibold text-white">
+                    Featured poll votes
+                  </p>
+                  <p className="text-xs text-neutral-400">
+                    Return once each week
+                  </p>
+                </div>
+                <span className="font-mono text-xs font-bold text-pink-400">
+                  {pollRegular?.currentCount ?? 0} /{" "}
+                  {pollRegular?.targetCount ?? 4} weeks
+                </span>
+              </div>
+            </div>
           </div>
         </section>
       </div>
 
-      {/* Reward milestones strip */}
-      <div className="grid gap-4 md:grid-cols-3">
-        <div className="border border-neutral-800 border-t-2 border-t-pink-500 bg-black p-4">
+      {/* Reward Milestone Cards */}
+      <div className="grid gap-4 sm:grid-cols-3">
+        <div className="border border-neutral-800 border-t-2 border-t-pink-500 bg-neutral-950/60 p-4">
           <p className="font-mono text-sm font-bold text-white">7 badges</p>
-          <p className="text-xs text-neutral-400">$10 AWS credits</p>
+          <p className="mt-1 text-xs text-neutral-400">$10 AWS credits</p>
         </div>
-        <div className="border border-neutral-800 border-t-2 border-t-blue-500 bg-black p-4">
-          <p className="font-mono text-sm font-bold text-white">14 badges</p>
-          <p className="text-xs text-neutral-400">Additional $20 credits</p>
-        </div>
-        <div className="border border-neutral-800 border-t-2 border-t-purple-500 bg-black p-4">
-          <p className="font-mono text-sm font-bold text-white">21 badges</p>
-          <p className="text-xs text-neutral-400">Foundational exam voucher</p>
-        </div>
-      </div>
 
-      {/* Privacy banner */}
-      <div className="flex items-center gap-3 border border-neutral-800 bg-neutral-950 px-4 py-3 text-xs text-neutral-400">
-        <ShieldCheck className="h-4 w-4 shrink-0 text-[#72ef36]" />
-        <p>
-          <strong className="font-mono text-neutral-200">
-            Private by design.
-          </strong>{' '}
-          This tracker uses student-confirmed check-ins. No AWS Builder Center
-          password is requested, and AWS remains the source of truth for earned
-          badges.
-        </p>
+        <div className="border border-neutral-800 border-t-2 border-t-cyan-400 bg-neutral-950/60 p-4">
+          <p className="font-mono text-sm font-bold text-white">14 badges</p>
+          <p className="mt-1 text-xs text-neutral-400">
+            Additional $20 credits
+          </p>
+        </div>
+
+        <div className="border border-neutral-800 border-t-2 border-t-[#9333ea] bg-neutral-950/60 p-4">
+          <p className="font-mono text-sm font-bold text-white">21 badges</p>
+          <p className="mt-1 text-xs text-neutral-400">
+            Foundational exam voucher
+          </p>
+        </div>
       </div>
     </div>
   );
