@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Sparkles } from 'lucide-react';
 
 const FACTS = [
@@ -13,6 +13,31 @@ const FACTS = [
 
 const FACT_KEY = 'builderpath-fact-notif-v1';
 const CHANGE_EVENT = 'builderpath-fact-change';
+const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
+interface FactStorage {
+  enabled?: boolean;
+  lastSent?: number;
+}
+
+function readFactStorage(): FactStorage {
+  try {
+    return JSON.parse(window.localStorage.getItem(FACT_KEY) ?? '{}') as FactStorage;
+  } catch {
+    return {};
+  }
+}
+
+function fireFactNotification(customBody?: string) {
+  if (typeof window === 'undefined' || !('Notification' in window)) return;
+  if (Notification.permission !== 'granted') return;
+
+  const body = customBody ?? FACTS[Math.floor(Math.random() * FACTS.length)];
+  new Notification('BuilderPath · Daily Builder Fact', {
+    body,
+    icon: '/icon.png',
+  });
+}
 
 function subscribe(callback: () => void) {
   window.addEventListener('storage', callback);
@@ -24,12 +49,7 @@ function subscribe(callback: () => void) {
 }
 
 function getSnapshot() {
-  try {
-    const saved = JSON.parse(window.localStorage.getItem(FACT_KEY) ?? '{}');
-    return Boolean(saved.enabled);
-  } catch {
-    return false;
-  }
+  return Boolean(readFactStorage().enabled);
 }
 
 function getServerSnapshot() {
@@ -40,17 +60,24 @@ export function BuilderFactToggle() {
   const enabled = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const [toast, setToast] = useState<string | null>(null);
 
-  const fireNotification = (customBody?: string) => {
+  // Automatically send a fresh fun fact when the user comes back on a new day
+  useEffect(() => {
+    if (!enabled) return;
     if (typeof window === 'undefined' || !('Notification' in window)) return;
     if (Notification.permission !== 'granted') return;
 
-    const body =
-      customBody ?? FACTS[Math.floor(Math.random() * FACTS.length)];
-    new Notification('BuilderPath · Builder Fact', {
-      body,
-      icon: '/icon.png',
-    });
-  };
+    const saved = readFactStorage();
+    const lastSent = typeof saved.lastSent === 'number' ? saved.lastSent : 0;
+    const now = Date.now();
+
+    if (now - lastSent >= ONE_DAY_MS) {
+      window.localStorage.setItem(
+        FACT_KEY,
+        JSON.stringify({ enabled: true, lastSent: now })
+      );
+      fireFactNotification();
+    }
+  }, [enabled]);
 
   const handleToggle = async () => {
     if (enabled) {
@@ -81,9 +108,9 @@ export function BuilderFactToggle() {
       JSON.stringify({ enabled: true, lastSent: Date.now() })
     );
     window.dispatchEvent(new Event(CHANGE_EVENT));
-    setToast('On · Fact sent!');
+    setToast('On · First fact sent!');
     setTimeout(() => setToast(null), 2500);
-    fireNotification();
+    fireFactNotification();
   };
 
   return (
@@ -95,7 +122,7 @@ export function BuilderFactToggle() {
             Daily Builder Facts
           </p>
           <p className="text-[11px] text-neutral-400">
-            {toast ?? 'Occasional browser tip on AWS Builder Center'}
+            {toast ?? '1 daily cloud tip when you visit BuilderPath'}
           </p>
         </div>
       </div>
