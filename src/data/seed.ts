@@ -53,6 +53,16 @@ export const SEED_BADGES: BadgeItem[] = [
     status: "NOT_STARTED",
   },
   {
+    badgeSlug: "first-mobile-login",
+    title: "First Mobile Login",
+    description:
+      "Download the AWS Builder Center mobile app and log in for the first time.",
+    category: "MILESTONE",
+    currentCount: 0,
+    targetCount: 1,
+    status: "NOT_STARTED",
+  },
+  {
     badgeSlug: "7-day-visit-streak",
     title: "7-Day Visit Streak",
     description: "Sign in to AWS Builder Center 7 days in a row.",
@@ -68,6 +78,26 @@ export const SEED_BADGES: BadgeItem[] = [
     category: "STREAK",
     currentCount: 0,
     targetCount: 14,
+    status: "NOT_STARTED",
+  },
+  {
+    badgeSlug: "45-day-login-streak",
+    title: "45-Day Login Streak",
+    description:
+      "Stay consistent and maintain a 45-day login streak on AWS Builder Center.",
+    category: "STREAK",
+    currentCount: 0,
+    targetCount: 45,
+    status: "NOT_STARTED",
+  },
+  {
+    badgeSlug: "45-day-like-streak",
+    title: "45-Day Like Streak",
+    description:
+      "Like one article or post that inspires you every day for 45 days.",
+    category: "STREAK",
+    currentCount: 0,
+    targetCount: 45,
     status: "NOT_STARTED",
   },
   {
@@ -89,9 +119,10 @@ export const SEED_BADGES: BadgeItem[] = [
     status: "NOT_STARTED",
   },
   {
-    badgeSlug: "avid-reader",
-    title: "Avid Reader",
-    description: "Read 20 articles to build consistent cloud knowledge.",
+    badgeSlug: "read-20-articles",
+    title: "Read 20 Articles",
+    description:
+      "Read 20 articles about AWS services, builder projects, or tech careers.",
     category: "READING",
     currentCount: 0,
     targetCount: 20,
@@ -107,48 +138,23 @@ export const SEED_BADGES: BadgeItem[] = [
     status: "NOT_STARTED",
   },
   {
-    badgeSlug: "first-vote",
-    title: "Voice Heard",
-    description: "Vote in your first featured poll on Builder Center.",
+    badgeSlug: "first-vote-featured-poll",
+    title: "First Vote on Featured Poll",
+    description:
+      "Vote in one curated featured poll on what's new in cloud and AI.",
     category: "COMMUNITY",
     currentCount: 0,
     targetCount: 1,
     status: "NOT_STARTED",
   },
   {
-    badgeSlug: "poll-regular",
-    title: "Poll Regular",
-    description: "Return and vote in featured polls across 4 different weeks.",
+    badgeSlug: "4-votes-in-4-weeks",
+    title: "4 Votes in 4 Weeks",
+    description:
+      "Return once a week for four weeks in a row to vote in featured polls.",
     category: "COMMUNITY",
     currentCount: 0,
     targetCount: 4,
-    status: "NOT_STARTED",
-  },
-  {
-    badgeSlug: "conversation-starter",
-    title: "Conversation Starter",
-    description: "Leave your first helpful comment on a community post.",
-    category: "COMMUNITY",
-    currentCount: 0,
-    targetCount: 1,
-    status: "NOT_STARTED",
-  },
-  {
-    badgeSlug: "active-commenter",
-    title: "Active Commenter",
-    description: "Contribute 5 thoughtful comments to builder discussions.",
-    category: "COMMUNITY",
-    currentCount: 0,
-    targetCount: 5,
-    status: "NOT_STARTED",
-  },
-  {
-    badgeSlug: "first-like",
-    title: "Supporter",
-    description: "React or like 5 posts created by fellow builders.",
-    category: "COMMUNITY",
-    currentCount: 0,
-    targetCount: 5,
     status: "NOT_STARTED",
   },
   {
@@ -220,6 +226,7 @@ export const SEED_BADGES: BadgeItem[] = [
 ];
 
 export const SEED_REMINDERS: ReminderItem[] = [];
+
 export interface OpportunityItem {
   id: string;
   title: string;
