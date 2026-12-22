@@ -6,7 +6,7 @@ import { useTracker } from "@/lib/useTracker";
 import { ResetButton } from "@/components/ResetButton";
 
 export default function OverviewPage() {
-  const { badges, earnedCount, logCheckIn, resetDemo } = useTracker();
+  const { badges, earnedCount, logCheckIn } = useTracker();
 
   const totalCount = badges.length || 21;
   const inProgressCount = badges.filter(
@@ -22,8 +22,8 @@ export default function OverviewPage() {
   );
 
   const signInStreak = badges.find((b) => b.badgeSlug === "7-day-visit-streak");
-  const avidReader = badges.find((b) => b.badgeSlug === "avid-reader");
-  const pollRegular = badges.find((b) => b.badgeSlug === "poll-regular");
+  const read20Articles = badges.find((b) => b.badgeSlug === "read-20-articles");
+  const fourVotes = badges.find((b) => b.badgeSlug === "4-votes-in-4-weeks");
 
   const nextMilestone =
     earnedCount < 7
@@ -52,7 +52,7 @@ export default function OverviewPage() {
           <span className="border border-[#72ef36]/60 bg-[#72ef36]/10 px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#72ef36]">
             {earnedCount} / {totalCount} Recorded · Your Pace
           </span>
-         <ResetButton />
+          <ResetButton />
         </div>
       </div>
 
@@ -150,13 +150,13 @@ export default function OverviewPage() {
                     Read an article
                   </p>
                   <p className="text-xs text-neutral-400">
-                    Build toward your Avid Reader badge
+                    Build toward your Read 20 Articles badge
                   </p>
                 </div>
               </div>
               <button
                 type="button"
-                onClick={() => logCheckIn("avid-reader")}
+                onClick={() => logCheckIn("read-20-articles")}
                 className="min-h-[38px] cursor-pointer border border-cyan-500/40 bg-cyan-500/10 px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-cyan-400 transition hover:bg-cyan-500/20"
               >
                 +1 Article
@@ -180,7 +180,7 @@ export default function OverviewPage() {
               </div>
               <button
                 type="button"
-                onClick={() => logCheckIn("poll-regular")}
+                onClick={() => logCheckIn("4-votes-in-4-weeks")}
                 className="min-h-[38px] cursor-pointer border border-pink-500/40 bg-pink-500/10 px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-pink-400 transition hover:bg-pink-500/20"
               >
                 +1 Vote
@@ -225,11 +225,13 @@ export default function OverviewPage() {
                   <p className="font-sans text-sm font-semibold text-white">
                     Articles read
                   </p>
-                  <p className="text-xs text-neutral-400">Avid Reader goal</p>
+                  <p className="text-xs text-neutral-400">
+                    Read 20 Articles goal
+                  </p>
                 </div>
                 <span className="font-mono text-xs font-bold text-cyan-400">
-                  {avidReader?.currentCount ?? 0} /{" "}
-                  {avidReader?.targetCount ?? 20}
+                  {read20Articles?.currentCount ?? 0} /{" "}
+                  {read20Articles?.targetCount ?? 20}
                 </span>
               </div>
 
@@ -243,8 +245,8 @@ export default function OverviewPage() {
                   </p>
                 </div>
                 <span className="font-mono text-xs font-bold text-pink-400">
-                  {pollRegular?.currentCount ?? 0} /{" "}
-                  {pollRegular?.targetCount ?? 4} weeks
+                  {fourVotes?.currentCount ?? 0} /{" "}
+                  {fourVotes?.targetCount ?? 4} weeks
                 </span>
               </div>
             </div>
