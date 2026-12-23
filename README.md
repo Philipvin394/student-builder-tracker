@@ -1,36 +1,16 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BuilderPath
 
-## Getting Started
+A fast, zero-friction student tracker for the 21 refreshed AWS Builder Center badges—built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, and **Tailwind CSS**, deployed on **AWS Amplify Free Tier ($0/month)**.
 
-First, run the development server:
+## Competition Submission
+- **Event:** AWS Amplify your Ideas Competition
+- **Category:** Daily Life Enhancement (`#daily-life-enhancement`)
+- **Live App:** https://student-builder-tracker.amplify.app
+- **Demo Video:** https://youtu.be/vs1Jbss0QZY
+- **Cost to Run:** $0.00/month (AWS Amplify Free Tier + client-side `localStorage`)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Features
+- Track all 21 official AWS Builder Center badges (including the 6 newly refreshed badges with custom SVG icons)
+- Instant, login-free state powered by `useSyncExternalStore` + `localStorage` (`builderpath-tracker-v3`)
+- Once-a-day **Daily Builder Boost** modal (`DailyFactModal`) for mobile-friendly motivation
+- `.ics` calendar export for reliable standby reminders on iOS and Android
