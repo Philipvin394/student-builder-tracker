@@ -92,7 +92,7 @@ export default function OverviewPage() {
         </div>
         <div className="h-2 w-full bg-neutral-900">
           <div
-            className="h-full bg-gradient-to-r from-[#72ef36] to-cyan-400 transition-all duration-300"
+            className="h-full bg-linear-to-r from-[#72ef36] to-cyan-400 transition-all duration-300"
             style={{ width: `${Math.max(progressPct, 4)}%` }}
           />
         </div>
@@ -133,7 +133,7 @@ export default function OverviewPage() {
               <button
                 type="button"
                 onClick={() => logCheckIn("7-day-visit-streak")}
-                className="min-h-[38px] cursor-pointer bg-[#72ef36] px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-black transition hover:bg-[#82f54a]"
+                className="min-h-9.5 cursor-pointer bg-[#72ef36] px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-black transition hover:bg-[#82f54a]"
               >
                 Log today&apos;s visit
               </button>
@@ -157,7 +157,7 @@ export default function OverviewPage() {
               <button
                 type="button"
                 onClick={() => logCheckIn("read-20-articles")}
-                className="min-h-[38px] cursor-pointer border border-cyan-500/40 bg-cyan-500/10 px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-cyan-400 transition hover:bg-cyan-500/20"
+                className="min-h-9.5 cursor-pointer border border-cyan-500/40 bg-cyan-500/10 px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-cyan-400 transition hover:bg-cyan-500/20"
               >
                 +1 Article
               </button>
@@ -181,7 +181,7 @@ export default function OverviewPage() {
               <button
                 type="button"
                 onClick={() => logCheckIn("4-votes-in-4-weeks")}
-                className="min-h-[38px] cursor-pointer border border-pink-500/40 bg-pink-500/10 px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-pink-400 transition hover:bg-pink-500/20"
+                className="min-h-9.5 cursor-pointer border border-pink-500/40 bg-pink-500/10 px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-pink-400 transition hover:bg-pink-500/20"
               >
                 +1 Vote
               </button>
